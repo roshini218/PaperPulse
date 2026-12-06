@@ -1,0 +1,387 @@
+{
+  "name": "PaperPulse",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scholar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "022b8a1f-a2c0-4c9a-99b5-279be7693caa",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "webhookId": "82d2bdbb-fa0f-4528-8b4e-34092817c666"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.mode }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "topic"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "topic"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.mode }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "arxiv_id"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "arxiv_id"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.mode }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "doi"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doi"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "428f4bfa-32b3-4a65-91f2-4cac4bf38d21",
+      "name": "Switch Mode",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        208,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.semanticscholar.org/graph/v1/paper/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.body.query }}"
+            },
+            {
+              "name": "limit",
+              "value": "50"
+            },
+            {
+              "name": "fields",
+              "value": "title,abstract,year,citationCount,authors,externalIds,url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6de128b5-0ec8-43af-8da2-35adf79de994",
+      "name": "Semantic Scholar Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://export.arxiv.org/api/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "search_query",
+              "value": "=all:{{ $json.body.query }}"
+            },
+            {
+              "name": "max_results",
+              "value": "20"
+            },
+            {
+              "name": "sortBy",
+              "value": "relevance"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca832dff-957b-41ba-a277-5db2f9a4d6eb",
+      "name": "ArXiv Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.semanticscholar.org/graph/v1/paper/ARXIV:{{ $json.body.id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "title,abstract,year,citationCount,authors,externalIds,citations,references,url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc612a40-8a4b-45a3-8d79-06cd0e21bf71",
+      "name": "Semantic by ArXiv ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        304
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "=https://api.semanticscholar.org/graph/v1/paper/DOI:{{ $json.body.id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "title,abstract,year,citationCount,authors,externalIds,citations,references,url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3cd5f33f-e294-4556-8223-b953ec2be497",
+      "name": "Semantic by DOI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        448
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {},
+      "id": "d472ab4f-2d93-4ed0-bcfa-5c3e372dee64",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        656,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\nconst seenTitles = new Set();\n\nfunction cleanText(str) {\n  return typeof str === \"string\" ? str.replace(/\\s+/g, \" \").trim() : \"\";\n}\n\nfunction normalizeSemanticPaper(p) {\n  if (!p || !p.title) return null;\n  const title = cleanText(p.title);\n  const key = title.toLowerCase();\n  const abstract = cleanText(p.abstract || \"\");\n  if (!title || !abstract || seenTitles.has(key)) return null;\n\n  seenTitles.add(key);\n  return {\n    id: p.externalIds?.ArXiv || p.externalIds?.DOI || p.paperId || Math.random().toString(36).slice(2),\n    title,\n    abstract,\n    year: p.year ?? null,\n    citation_count: p.citationCount ?? 0,\n    authors: Array.isArray(p.authors) ? p.authors.map(a => a.name).filter(Boolean) : [],\n    keywords: [],\n    source: \"semantic_scholar\",\n    url: p.url || \"\"\n  };\n}\n\nfunction parseArxivXml(xmlString) {\n  const entries = xmlString.split(\"<entry>\").slice(1);\n  for (const entry of entries) {\n    const titleMatch = entry.match(/<title>([\\s\\S]*?)<\\/title>/);\n    const summaryMatch = entry.match(/<summary>([\\s\\S]*?)<\\/summary>/);\n    const idMatch = entry.match(/<id>([\\s\\S]*?)<\\/id>/);\n    const publishedMatch = entry.match(/<published>([\\s\\S]*?)<\\/published>/);\n    const authorMatches = [...entry.matchAll(/<author>\\s*<name>([\\s\\S]*?)<\\/name>\\s*<\\/author>/g)];\n\n    const title = cleanText(titleMatch?.[1] || \"\");\n    const abstract = cleanText(summaryMatch?.[1] || \"\");\n    const key = title.toLowerCase();\n\n    if (!title || abstract.length <= 20 || seenTitles.has(key)) continue;\n\n    const yearMatch = publishedMatch?.[1]?.match(/(\\d{4})/);\n    const authors = authorMatches.map(m => cleanText(m[1])).filter(Boolean);\n    const idUrl = cleanText(idMatch?.[1] || \"\");\n\n    seenTitles.add(key);\n    output.push({\n      id: idUrl || Math.random().toString(36).slice(2),\n      title,\n      abstract,\n      year: yearMatch ? Number(yearMatch[1]) : null,\n      citation_count: 0,\n      authors,\n      keywords: [],\n      source: \"arxiv\",\n      url: idUrl\n    });\n  }\n}\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  if (!data) continue;\n\n  if (Array.isArray(data.data)) {\n    for (const paper of data.data) {\n      const normalized = normalizeSemanticPaper(paper);\n      if (normalized) output.push(normalized);\n    }\n  } else if (typeof data === \"string\" && data.includes(\"<entry>\")) {\n    parseArxivXml(data);\n  } else if (typeof data.data === \"string\" && data.data.includes(\"<entry>\")) {\n    parseArxivXml(data.data);\n  } else if (data.title) {\n    const normalized = normalizeSemanticPaper(data);\n    if (normalized) output.push(normalized);\n  }\n}\n\nreturn output.map(paper => ({ json: paper }));"
+      },
+      "id": "42f75a07-2478-428c-b376-605dddc4704a",
+      "name": "Normalize & Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { papers: $input.all().map(i => i.json) } }}",
+        "options": {}
+      },
+      "id": "77f750db-60be-4a0b-8ba5-fceedcdf8718",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch Mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Mode": {
+      "main": [
+        [
+          {
+            "node": "Semantic Scholar Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ArXiv Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Semantic by ArXiv ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Semantic by DOI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semantic Scholar Search": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ArXiv Search": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Semantic by ArXiv ID": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semantic by DOI": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e74701ad-9f17-4796-aac4-aed158f0264d",
+  "meta": {
+    "instanceId": "7c3afdb3e2c18f04215ce17ad339ad141fda3ea35d969029aca47e61afd74a28"
+  },
+  "nodeGroups": [],
+  "id": "LtM5TIO58AjRwuKW",
+  "tags": []
+}
